@@ -1,0 +1,26 @@
+{
+  "project_id": "short_001",
+  "global_settings": {
+    "ratio": "9:16",
+    "style": "cinematic",
+    "voice_id": "rachel_elevenlabs"
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "description": "Un astronaute marche sur une plage de sable bleu",
+      "image_url": null, 
+      "motion_bucket_id": 127,
+      "duration": 3.5,
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "description": "Gros plan sur le casque reflétant un soleil rose",
+      "image_url": null,
+      "motion_bucket_id": 80,
+      "duration": 4.0,
+      "status": "pending"
+    }
+  ]
+}

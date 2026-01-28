@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Director Pro - ESAIP Louis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .sidebar-transition { transition: all 0.3s ease; }
+        .preview-img { object-fit: cover; width: 100%; height: 100%; border-radius: 8px; }
+        .active-step { border-left: 4px solid #2563eb; background: #f8fafc; padding-left: 1rem !important; }
+        .loading-overlay { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(4px); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased overflow-hidden">
+
+    <div class="flex h-screen w-full">
+        <aside id="sidebar" class="sidebar-transition w-80 bg-white border-r border-slate-200 flex flex-col shadow-sm z-40">
+            <div class="p-6 h-full flex flex-col">
+                <h2 class="font-bold text-xl text-blue-600 mb-8 italic italic">AI Director</h2>
+                
+                <div id="sidebar-content" class="space-y-6">
+                    <div id="step-config" class="active-step py-2 transition-all">
+                        <h3 class="font-bold text-slate-800 uppercase text-xs">1. Configuration</h3>
+                        <p class="text-[10px] text-slate-500">Paramètres et Style</p>
+                    </div>
+                    <div id="step-storyboard" class="py-2 px-4 transition-all">
+                        <h3 class="font-bold text-slate-400 uppercase text-xs">2. Storyboard</h3>
+                        <p class="text-[10px] text-slate-400">Édition des plans</p>
+                    </div>
+                    <div id="step-export" class="py-2 px-4 transition-all">
+                        <h3 class="font-bold text-slate-400 uppercase text-xs">3. Production</h3>
+                        <p class="text-[10px] text-slate-400">Rendu final vidéo</p>
+                    </div>
+                </div>
+
+                <div class="mt-auto pt-6 border-t text-[10px] text-slate-400 uppercase space-y-1 font-mono">
+                    <p>ESAIP 4A | Louis</p>
+                    <p id="status-tag" class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span> Serveur : Connecté
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col items-center p-6 overflow-y-auto bg-slate-50">
+            
+            <div id="screen-input" class="w-full max-w-4xl space-y-8 py-8">
+                <div class="text-center space-y-2">
+                    <h1 class="text-4xl font-light text-slate-800">Créez votre <span class="font-semibold text-blue-600">Court-Métrage</span></h1>
+                    <p class="text-slate-500 text-sm">Générez un storyboard complet et animé par l'IA</p>
+                </div>
+                
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden">
+                    <div class="flex flex-col md:flex-row border-b border-slate-100">
+                        <textarea id="mainPrompt" class="flex-1 p-8 text-xl outline-none resize-none min-h-[180px]" placeholder="Un astronaute découvrant une cité de cristal sur Mars..."></textarea>
+                        
+                        <div class="w-full md:w-56 p-4 bg-slate-50 flex items-center justify-center border-l border-slate-100 relative cursor-pointer hover:bg-slate-100 transition-all" onclick="document.getElementById('refImage').click()">
+                            <input type="file" id="refImage" class="hidden" accept="image/*" onchange="previewFile()">
+                            <div id="previewContainer" class="hidden absolute inset-0 z-20 bg-white p-1">
+                                <img id="imagePreview" src="#" class="preview-img">
+                                <button onclick="removeImage(event)" class="absolute top-2 right-2 bg-red-500 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-lg"><i class="fa-solid fa-xmark text-xs"></i></button>
+                            </div>
+                            <div id="uploadPlaceholder" class="flex flex-col items-center text-center">
+                                <i class="fa-solid fa-wand-magic-sparkles text-blue-400 text-3xl mb-3"></i>
+                                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest leading-tight">Importer<br>Style Ref</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 p-8 bg-slate-50/50 border-b border-slate-100">
+                        <div class="space-y-3">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Type de contenu</label>
+                            <select id="contentType" class="w-full p-3 border rounded-xl bg-white text-sm shadow-sm outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="animation">Cinématique / Animation</option>
+                                <option value="education">Éducatif / Tutoriel</option>
+                                <option value="humour">Humour / Sketch</option>
+                                <option value="history">Historique / Documentaire</option>
+                            </select>
+                        </div>
+                        <div class="space-y-3">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Voix de narration</label>
+                            <select id="voiceType" class="w-full p-3 border rounded-xl bg-white text-sm shadow-sm outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="male_deep">Homme - Voix Grave</option>
+                                <option value="female_soft">Femme - Voix Douce</option>
+                                <option value="dynamic">Énergique / Pub</option>
+                            </select>
+                        </div>
+                        <div class="space-y-3">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Format Vidéo</label>
+                            <select id="aspectRatio" class="w-full p-3 border rounded-xl bg-white text-sm shadow-sm outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="16:9" selected>Paysage (YouTube 16:9)</option>
+                                <option value="9:16">Vertical (TikTok/Shorts 9:16)</option>
+                                <option value="1:1">Carré (Instagram 1:1)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 p-8 bg-white">
+                        <div class="space-y-3">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Durée Totale (s)</label>
+                            <input id="totalDuration" type="number" class="w-full p-3 border rounded-xl text-sm outline-none" value="30">
+                        </div>
+                        <div class="space-y-3">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Nombre de Plans</label>
+                            <input id="numBlocks" type="number" class="w-full p-3 border rounded-xl text-sm outline-none" value="4">
+                        </div>
+                        <div class="space-y-3">
+                            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Dynamisme : <span id="dynVal">5</span></label>
+                            <input id="dynamism" type="range" min="1" max="10" value="5" class="w-full h-8 accent-blue-600" oninput="document.getElementById('dynVal').innerText=this.value">
+                        </div>
+                    </div>
+
+                    <div class="px-8 py-6 text-right bg-slate-50 border-t border-slate-100">
+                        <button id="btnGenerate" onclick="handleGenerate()" class="bg-blue-600 text-white px-12 py-4 rounded-2xl font-bold shadow-xl hover:bg-blue-700 transition-all active:scale-95 flex items-center gap-3 ml-auto">
+                            <span>GÉNÉRER LE STORYBOARD</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="screen-storyboard" class="hidden w-full max-w-6xl space-y-10 py-8">
+                <div class="flex justify-between items-center bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                    <button onclick="location.reload()" class="text-xs font-bold text-slate-400 hover:text-blue-600 flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> NOUVEAU PROJET
+                    </button>
+                    <div class="text-center">
+                        <h2 class="text-xl font-bold text-slate-800 tracking-tight">Storyboard de Production</h2>
+                        <p class="text-[10px] text-slate-400 uppercase font-bold tracking-widest mt-1">Édition des plans individuels</p>
+                    </div>
+                    <button class="bg-slate-900 text-white px-8 py-3 rounded-xl font-bold text-xs shadow-lg hover:bg-blue-600 transition-all">FINALISER LE FILM</button>
+                </div>
+
+                <div id="scenes-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-10"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentScenes = [];
+
+        function previewFile() {
+            const file = document.getElementById('refImage').files[0];
+            const preview = document.getElementById('imagePreview');
+            const container = document.getElementById('previewContainer');
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.src = e.target.result;
+                    container.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeImage(e) {
+            e.stopPropagation();
+            document.getElementById('refImage').value = "";
+            document.getElementById('previewContainer').classList.add('hidden');
+        }
+
+        async function handleGenerate() {
+            const btn = document.getElementById('btnGenerate');
+            const prompt = document.getElementById('mainPrompt').value;
+            if (!prompt) return alert("Veuillez saisir une idée de projet.");
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin mr-3"></i> ANALYSE ET GÉNÉRATION...`;
+
+            const formData = new FormData();
+            formData.append('prompt', prompt);
+            formData.append('total_duration', document.getElementById('totalDuration').value);
+            formData.append('num_blocks', document.getElementById('numBlocks').value);
+            formData.append('content_type', document.getElementById('contentType').value);
+            formData.append('voice_type', document.getElementById('voiceType').value);
+            formData.append('aspect_ratio', document.getElementById('aspectRatio').value);
+            formData.append('dynamism', document.getElementById('dynamism').value);
+            
+            const file = document.getElementById('refImage').files[0];
+            if (file) formData.append('ref_image', file);
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/generate-storyboard', { method: 'POST', body: formData });
+                const data = await response.json();
+                currentScenes = data.scenes;
+                
+                // Switch étapes Sidebar
+                document.getElementById('step-config').classList.remove('active-step');
+                document.getElementById('step-config').classList.add('px-4', 'opacity-50');
+                document.getElementById('step-storyboard').classList.add('active-step');
+
+                document.getElementById('screen-input').classList.add('hidden');
+                document.getElementById('screen-storyboard').classList.remove('hidden');
+                renderScenes();
+            } catch (e) { alert("Connexion au serveur Python impossible."); }
+            finally { btn.disabled = false; btn.innerHTML = `GÉNÉRER LE STORYBOARD <i class="fa-solid fa-arrow-right ml-2"></i>`; }
+        }
+
+        function renderScenes() {
+            const grid = document.getElementById('scenes-grid');
+            grid.innerHTML = "";
+            currentScenes.forEach((s, idx) => {
+                grid.innerHTML += `
+                    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition-all group">
+                        <div class="aspect-video bg-black relative">
+                            <video id="vid-${idx}" src="${s.video_url}" poster="${s.image_url}" class="w-full h-full object-cover" controls loop muted></video>
+                            <div id="loader-${idx}" class="hidden absolute inset-0 loading-overlay flex flex-col items-center justify-center text-white z-30">
+                                <i class="fa-solid fa-wand-magic-sparkles animate-bounce text-4xl mb-4 text-blue-400"></i>
+                                <p class="text-xs font-black uppercase tracking-widest">Régénération du plan...</p>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-[10px] font-black bg-blue-600 text-white px-3 py-1 rounded-full uppercase">Plan ${idx + 1}</span>
+                                    <span class="text-[10px] font-mono text-slate-400 font-bold tracking-tighter">${s.duration} SECONDES</span>
+                                </div>
+                                <button onclick="regenerateOne(${idx})" class="text-[10px] font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-lg hover:bg-blue-600 hover:text-white transition-all">
+                                    <i class="fa-solid fa-rotate mr-1"></i> MODIFIER LE PLAN
+                                </button>
+                            </div>
+                            <textarea id="desc-${idx}" onchange="currentScenes[${idx}].description = this.value" 
+                                class="w-full p-4 bg-slate-50 rounded-xl text-xs text-slate-600 border-none outline-none focus:ring-1 focus:ring-blue-500 italic leading-relaxed" rows="3">${s.description}</textarea>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        async function regenerateOne(idx) {
+            const loader = document.getElementById(`loader-${idx}`);
+            loader.classList.remove('hidden');
+
+            const formData = new FormData();
+            formData.append('prompt', document.getElementById(`desc-${idx}`).value);
+            formData.append('aspect_ratio', document.getElementById('aspectRatio').value);
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/regenerate-scene', { method: 'POST', body: formData });
+                const data = await response.json();
+                
+                currentScenes[idx].image_url = data.image_url;
+                currentScenes[idx].video_url = data.video_url;
+                currentScenes[idx].description = data.description;
+                
+                renderScenes();
+            } catch (e) { alert("Erreur lors de la régénération du plan."); }
+            finally { loader.classList.add('hidden'); }
+        }
+    </script>
+</body>
+</html>
